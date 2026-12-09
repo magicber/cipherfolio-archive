@@ -16,15 +16,15 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { isSupportedDocumentFile } from "@/lib/document-validation";
 import {
-  basePortfolioDocuments, type AcademicPeriod, type DocumentCategory, type PortfolioDocument,
+  basePortfolioDocuments, portfolioProfile, type AcademicPeriod, type DocumentCategory, type PortfolioDocument,
 } from "@/lib/portfolio-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Romel Tugade | Cybersecurity Portfolio" },
-      { name: "description", content: "Explore Romel Tugade’s cybersecurity coursework, academic projects, and technical foundations." },
-      { property: "og:title", content: "Romel Tugade | Cybersecurity Portfolio" },
+      { title: `${portfolioProfile.displayName} | Cybersecurity Portfolio` },
+      { name: "description", content: "Academic projects, coursework, and technical foundations in cybersecurity." },
+      { property: "og:title", content: `${portfolioProfile.displayName} | Cybersecurity Portfolio` },
       { property: "og:description", content: "Cybersecurity coursework, academic projects, and technical foundations." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -119,9 +119,9 @@ function Index() {
     <div className="portfolio-site">
       <header className="site-header">
         <div className="site-container site-header-inner">
-          <a className="wordmark" href="#home" aria-label="Romel Tugade, home">
-            <span className="wordmark-monogram">RT</span>
-            <span className="wordmark-copy"><strong>Romel Tugade</strong><small>CYBERSECURITY PORTFOLIO</small></span>
+          <a className="wordmark" href="#home" aria-label={`${portfolioProfile.displayName}, home`}>
+            <span className="wordmark-monogram">{portfolioProfile.monogram}</span>
+            <span className="wordmark-copy"><strong>{portfolioProfile.displayName}</strong><small>CYBERSECURITY PORTFOLIO</small></span>
           </a>
           <nav className="site-nav" aria-label="Main navigation">
             <a href="#about">About</a><a href="#portfolio">Portfolio</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
@@ -154,7 +154,7 @@ function Index() {
                   <div className="photo-avatar"><UserRound aria-hidden="true" /></div>
                   <span className="photo-corner corner-one" /><span className="photo-corner corner-two" />
                   <span className="photo-corner corner-three" /><span className="photo-corner corner-four" />
-                  <span className="photo-initials">RT</span>
+                  <span className="photo-initials">{portfolioProfile.monogram}</span>
                 </div>
                 <div className="profile-card-bottom">
                   <div><span className="mono-label">CURRENT FOCUS</span><strong>Cybersecurity foundations</strong></div>
@@ -284,7 +284,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="site-footer"><div className="site-container footer-content"><a className="footer-wordmark" href="#home"><span>RT</span> ROMEL TUGADE</a><p>Built on curiosity. Practiced responsibly.</p><a href="#home" className="back-to-top">BACK TO TOP <ArrowDown aria-hidden="true" /></a></div></footer>
+      <footer className="site-footer"><div className="site-container footer-content"><a className="footer-wordmark" href="#home"><span>{portfolioProfile.monogram}</span> {portfolioProfile.displayName.toUpperCase()}</a><p>Built on curiosity. Practiced responsibly.</p><a href="#home" className="back-to-top">BACK TO TOP <ArrowDown aria-hidden="true" /></a></div></footer>
 
       <Dialog open={uploadDialogOpen} onOpenChange={onUploadDialogChange}>
         <DialogContent className="upload-dialog">

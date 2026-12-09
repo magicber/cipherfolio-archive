@@ -31,5 +31,6 @@ use the editor.
 
 ## Portfolio architecture
 - Keep archive metadata and hosted image references in `src/lib/portfolio-data.ts` so page presentation stays separate from content.
+- Keep the editable display name and monogram in `portfolioProfile` so headers, page metadata, and the favicon stay in sync.
 - Keep added documents in page state only because the first-version uploader is a temporary preview, not permanent storage.
 - Keep accepted upload formats in `src/lib/document-validation.ts` with tests in `src/test/` so the file-type contract stays verifiable.

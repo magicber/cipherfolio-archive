@@ -29,6 +29,11 @@ export type PortfolioDocument = {
   temporary: boolean;
 };
 
+export const portfolioProfile = {
+  displayName: "Your Name",
+  monogram: "YN",
+};
+
 export const basePortfolioDocuments: PortfolioDocument[] = [
   {
     id: "midterms-lab-mq2-sql-injection",
