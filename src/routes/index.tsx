@@ -45,6 +45,7 @@ function Index() {
   const [addedDocuments, setAddedDocuments] = useState<PortfolioDocument[]>([]);
   const [selectedPreview, setSelectedPreview] = useState<PortfolioDocument | null>(null);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [showUploadControls, setShowUploadControls] = useState(false);
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadDescription, setUploadDescription] = useState("");
   const [uploadPeriod, setUploadPeriod] = useState<AcademicPeriod>("Midterms");
@@ -54,6 +55,17 @@ function Index() {
   const localObjectUrls = useRef<string[]>([]);
 
   useEffect(() => () => localObjectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || !event.shiftKey || event.code !== "Digit7") return;
+      event.preventDefault();
+      setShowUploadControls((visible) => !visible);
+    };
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const allDocuments = [...basePortfolioDocuments, ...addedDocuments];
   const activeDocuments = allDocuments.filter(
@@ -126,9 +138,11 @@ function Index() {
           <nav className="site-nav" aria-label="Main navigation">
             <a href="#about">About</a><a href="#portfolio">Portfolio</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
           </nav>
-          <button className="button button-small button-outline header-upload" type="button" onClick={() => setUploadDialogOpen(true)}>
-            <Plus aria-hidden="true" /> Add document
-          </button>
+          {showUploadControls && (
+            <button className="button button-small button-outline header-upload" type="button" onClick={() => setUploadDialogOpen(true)}>
+              <Plus aria-hidden="true" /> Add document
+            </button>
+          )}
         </div>
       </header>
 
@@ -201,7 +215,7 @@ function Index() {
           <div className="site-container">
             <div className="section-heading portfolio-heading">
               <div><p className="section-kicker"><span>02</span> / ACADEMIC PORTFOLIO</p><h2>Work, filed with <span>intention.</span></h2><p className="heading-description">Browse original coursework by academic period and category. Select any document to open a larger preview.</p></div>
-              <button className="button button-primary" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button>
+              {showUploadControls && <button className="button button-primary" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button>}
             </div>
             <div className="archive-shell">
               <aside className="archive-sidebar" aria-label="Academic portfolio folders">
@@ -247,7 +261,7 @@ function Index() {
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-folder"><FolderClosed aria-hidden="true" /><h3>This folder is ready for work.</h3><p>Add a document to {activePeriod} / {activeCategory} to get started.</p><button className="button button-outline" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button></div>
+                  <div className="empty-folder"><FolderClosed aria-hidden="true" /><h3>This folder is ready for work.</h3><p>Add a document to {activePeriod} / {activeCategory} to get started.</p>{showUploadControls && <button className="button button-outline" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button>}</div>
                 )}
                 <div className="archive-footer-note"><span><LockKeyhole aria-hidden="true" /> ORIGINAL FILENAMES PRESERVED</span><span>ADDED FILES ARE TEMPORARY IN THIS DEMO</span></div>
               </div>
