@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Portfolio architecture
+- Keep archive metadata and hosted image references in `src/lib/portfolio-data.ts` so page presentation stays separate from content.
+- Keep added documents in page state only because the first-version uploader is a temporary preview, not permanent storage.
+- Keep accepted upload formats in `src/lib/document-validation.ts` with tests in `src/test/` so the file-type contract stays verifiable.
