@@ -34,14 +34,16 @@ export const Route = createFileRoute("/")({
 });
 
 type SelectedUpload = { filename: string; url: string; mediaType: "image" | "pdf" };
+type PeriodFilter = AcademicPeriod | "All";
+type CategoryFilter = DocumentCategory | "All";
 
 function displayTitle(filename: string) {
   return filename.replace(/\.[^.]+$/, "").replaceAll("_", " ");
 }
 
 function Index() {
-  const [activePeriod, setActivePeriod] = useState<AcademicPeriod>("Midterms");
-  const [activeCategory, setActiveCategory] = useState<DocumentCategory>("Laboratory");
+  const [activePeriod, setActivePeriod] = useState<PeriodFilter>("All");
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
   const [addedDocuments, setAddedDocuments] = useState<PortfolioDocument[]>([]);
   const [selectedPreview, setSelectedPreview] = useState<PortfolioDocument | null>(null);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
@@ -69,10 +71,18 @@ function Index() {
 
   const allDocuments = [...basePortfolioDocuments, ...addedDocuments];
   const activeDocuments = allDocuments.filter(
-    (document) => document.period === activePeriod && document.category === activeCategory,
+    (document) =>
+      (activePeriod === "All" || document.period === activePeriod) &&
+      (activeCategory === "All" || document.category === activeCategory),
   );
-  const documentsIn = (period: AcademicPeriod, category: DocumentCategory) =>
-    allDocuments.filter((document) => document.period === period && document.category === category).length;
+  const documentsIn = (period: PeriodFilter, category: CategoryFilter) =>
+    allDocuments.filter(
+      (document) =>
+        (period === "All" || document.period === period) &&
+        (category === "All" || document.category === category),
+    ).length;
+  const activePeriodLabel = activePeriod === "All" ? "All periods" : activePeriod;
+  const activeCategoryLabel = activeCategory === "All" ? "All categories" : activeCategory;
 
   const onUploadDialogChange = (open: boolean) => {
     setUploadDialogOpen(open);
@@ -222,17 +232,17 @@ function Index() {
                 <div className="sidebar-title"><FolderClosed aria-hidden="true" /><span>DIRECTORY</span></div>
                 <p className="sidebar-root">ACADEMIC PORTFOLIO</p>
                 <div className="period-tabs" role="tablist" aria-label="Academic period">
-                  {(["Midterms", "Finals"] as const).map((period) => (
+                  {(["All", "Midterms", "Finals"] as const).map((period) => (
                     <button key={period} className={`period-tab ${activePeriod === period ? "is-active" : ""}`} type="button" role="tab" aria-selected={activePeriod === period} onClick={() => setActivePeriod(period)}>
-                      <span>{period}</span><span className="period-count">{allDocuments.filter((doc) => doc.period === period).length.toString().padStart(2, "0")}</span>
+                      <span>{period === "All" ? "All files" : period}</span><span className="period-count">{documentsIn(period, "All").toString().padStart(2, "0")}</span>
                     </button>
                   ))}
                 </div>
                 <p className="sidebar-subtitle">CATEGORIES</p>
                 <div className="category-list">
-                  {(["Laboratory", "Lecture"] as const).map((category) => (
+                  {(["All", "Laboratory", "Lecture"] as const).map((category) => (
                     <button key={category} className={`category-button ${activeCategory === category ? "is-active" : ""}`} type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>
-                      <span className="category-name"><FolderClosed aria-hidden="true" /> {category}</span><span className="category-count">{documentsIn(activePeriod, category).toString().padStart(2, "0")}</span>
+                      <span className="category-name"><FolderClosed aria-hidden="true" /> {category === "All" ? "All categories" : category}</span><span className="category-count">{documentsIn(activePeriod, category).toString().padStart(2, "0")}</span>
                     </button>
                   ))}
                 </div>
@@ -241,7 +251,7 @@ function Index() {
               <div className="archive-main">
                 <div className="archive-toolbar">
                   <div className="folder-breadcrumb" aria-label={`Academic Portfolio / ${activePeriod} / ${activeCategory}`}>
-                    <span>Academic Portfolio</span><ChevronRight aria-hidden="true" /><span>{activePeriod}</span><ChevronRight aria-hidden="true" /><strong>{activeCategory}</strong>
+                    <span>Academic Portfolio</span><ChevronRight aria-hidden="true" /><span>{activePeriodLabel}</span><ChevronRight aria-hidden="true" /><strong>{activeCategoryLabel}</strong>
                   </div>
                   <span className="archive-file-count">{activeDocuments.length} {activeDocuments.length === 1 ? "DOCUMENT" : "DOCUMENTS"}</span>
                 </div>
@@ -261,7 +271,7 @@ function Index() {
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-folder"><FolderClosed aria-hidden="true" /><h3>This folder is ready for work.</h3><p>Add a document to {activePeriod} / {activeCategory} to get started.</p>{showUploadControls && <button className="button button-outline" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button>}</div>
+                  <div className="empty-folder"><FolderClosed aria-hidden="true" /><h3>This folder is ready for work.</h3><p>Add a document to {activePeriodLabel} / {activeCategoryLabel} to get started.</p>{showUploadControls && <button className="button button-outline" type="button" onClick={() => setUploadDialogOpen(true)}><Plus aria-hidden="true" /> Add document</button>}</div>
                 )}
                 <div className="archive-footer-note"><span><LockKeyhole aria-hidden="true" /> ORIGINAL FILENAMES PRESERVED</span><span>ADDED FILES ARE TEMPORARY IN THIS DEMO</span></div>
               </div>
